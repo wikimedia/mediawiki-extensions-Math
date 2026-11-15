@@ -71,7 +71,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "Typefaces",
 	"math-visualeditor-symbol-group-math-unsorted": "Unsorted",
 	"math-helppage": "Help:Displaying a formula",
-	"math_failure": "Failed to parse",
+	"math_failure": "Failed to parse ($1): $2",
 	"math_invalidjson": "$1 server response is invalid JSON.",
 	"math_invalidresponse": "$1: Invalid response (\"$3\") from server \"$2\":",
 	"math_invalidxml": "MathML or SVG is invalid XML.",

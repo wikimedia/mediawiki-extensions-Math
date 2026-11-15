@@ -60,9 +60,9 @@ class ParserHooksHandler extends ExtensionTagHandler implements
 	 * @param ?string $content (the LaTeX input)
 	 * @param array $attributes
 	 * @param Parser $parser
-	 * @return array|string
+	 * @return string
 	 */
-	private function mathTagHook( ?string $content, array $attributes, Parser $parser ) {
+	private function mathTagHook( ?string $content, array $attributes, Parser $parser ): string {
 		// The default mode from ParserOptions considers site config, user preference,
 		// and request param. The actual $mode is decided by RendererFactory::determineMode
 		// via RendererFactory::getRenderer, which also considers the "forcemathmode" attribute
@@ -77,8 +77,7 @@ class ParserHooksHandler extends ExtensionTagHandler implements
 
 		self::addModules( $parser->getOutput(), $mode, $attributes );
 
-		return [ $this->mathPostTagHook( $renderer, $parser, $parser->getOutput(), $parser->getRevisionRecordObject() ),
-			'markerType' => 'nowiki' ];
+		return $this->mathPostTagHook( $renderer, $parser, $parser->getOutput(), $parser->getRevisionRecordObject() );
 	}
 
 	private static function addModules( ContentMetadataCollector $output, string $mode, array $attributes ): void {
@@ -98,9 +97,9 @@ class ParserHooksHandler extends ExtensionTagHandler implements
 	 * @param ?string $content (the LaTeX input)
 	 * @param array $attributes
 	 * @param Parser $parser
-	 * @return array|string
+	 * @return string
 	 */
-	private function chemTagHook( ?string $content, array $attributes, Parser $parser ) {
+	private function chemTagHook( ?string $content, array $attributes, Parser $parser ): string {
 		$tex = self::wrapChemInCe( $content, $attributes );
 		return $this->mathTagHook( $tex, $attributes, $parser );
 	}

@@ -69,3 +69,63 @@ parsoid=wt2html
 <p><span typeof="mw:File"><a href="/wiki/File:Foobar.jpg" class="mw-file-description" title="x"><img alt="x" src="http://example.com/images/thumb/3/3a/Foobar.jpg/100px-Foobar.jpg" decoding="async" loading="lazy" width="100" height="11" class="mw-file-element" srcset="http://example.com/images/thumb/3/3a/Foobar.jpg/200px-Foobar.jpg 2x" /></a></span>
 </p>
 !! end
+
+!! test
+Math with a colon in a definition list term
+!! options
+parsoid=wt2html
+!! wikitext
+; Function <math>f:X\to Y</math> : maps <math>X</math> to <math>Y</math>
+!! html/php
+<dl><dt>Function <math class="mwe-math-element mwe-math-element-inline mathjax_ignore" xmlns="http://www.w3.org/1998/Math/MathML"><mrow data-mjx-texclass="ORD"><mstyle displaystyle="true" scriptlevel="0"><mi>f</mi><mo stretchy="false">:</mo><mi>X</mi><mo stretchy="false">→</mo><mi>Y</mi></mstyle></mrow></math></dt>
+<dd>maps <math class="mwe-math-element mwe-math-element-inline mathjax_ignore" xmlns="http://www.w3.org/1998/Math/MathML"><mrow data-mjx-texclass="ORD"><mstyle displaystyle="true" scriptlevel="0"><mi>X</mi></mstyle></mrow></math> to <math class="mwe-math-element mwe-math-element-inline mathjax_ignore" xmlns="http://www.w3.org/1998/Math/MathML"><mrow data-mjx-texclass="ORD"><mstyle displaystyle="true" scriptlevel="0"><mi>Y</mi></mstyle></mrow></math></dd></dl>
+!! end
+
+!! test
+Math with invalid input
+!! options
+parsoid=wt2html
+!! wikitext
+<math>e^{i\pi}+1=\invalid</math>
+!! html/php
+<p><span class="error texerror">Failed to parse (unknown function &quot;\invalid&quot;): {\displaystyle e^{i\pi}+1=\invalid}</span>
+</p>
+!! end
+
+!! test
+Math is not converted to a language variant
+!! options
+language=sr variant=sr-ec
+parsoid=wt2html
+!! wikitext
+abc <math>abc=\text{abc}</math>
+!! html/php
+<p>абц <math class="mwe-math-element mwe-math-element-inline mathjax_ignore" xmlns="http://www.w3.org/1998/Math/MathML"><mrow data-mjx-texclass="ORD"><mstyle displaystyle="true" scriptlevel="0"><mi>a</mi><mi>b</mi><mi>c</mi><mo stretchy="false">=</mo><mrow data-mjx-texclass="ORD"><mtext>abc</mtext></mrow></mstyle></mrow></math>
+</p>
+!! end
+
+!! test
+Math error message escapes HTML and message syntax in the input
+!! options
+parsoid=wt2html
+!! wikitext
+<math>\invalid <b>&amp; $1 {{x}} [[y]]</math>
+!! html/php
+<p><span class="error texerror">Failed to parse (unknown function &quot;\invalid&quot;): {\displaystyle \invalid &lt;b&gt;&amp;amp; $1 {{x}} [[y]]}</span>
+</p>
+!! end
+
+!! test
+Math error message keeps the line breaks of the input
+!! options
+parsoid=wt2html
+!! wikitext
+a <math>\invalid
+* x
+ y
+
+z</math> b
+!! html/php
+<p>a <span class="error texerror">Failed to parse (unknown function &quot;\invalid&quot;): {\displaystyle \invalid<br />* x<br /> y<br /><br />z}</span> b
+</p>
+!! end

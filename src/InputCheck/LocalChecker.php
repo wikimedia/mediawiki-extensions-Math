@@ -63,7 +63,7 @@ class LocalChecker extends BaseChecker {
 			);
 		} catch ( Exception ) { // @codeCoverageIgnoreStart
 			// This is impossible since errors are thrown only if the option debug would be set.
-			$this->error = Message::newFromKey( 'math_failure' );
+			$this->error = Message::newFromKey( 'math_unknown_error' );
 			return;
 			// @codeCoverageIgnoreEnd
 		}

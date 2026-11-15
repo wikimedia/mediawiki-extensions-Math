@@ -13,6 +13,7 @@ namespace MediaWiki\Extension\Math;
 
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\Math\InputCheck\BaseChecker;
+use MediaWiki\Html\Html;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Message\Message;
@@ -156,10 +157,11 @@ abstract class MathRenderer {
 		if ( $this->rawError ) {
 			return 'Error: ' . $msg . ' param ' . implode( ',', $parameters );
 		}
-		$mf = wfMessage( 'math_failure' )->inContentLanguage()->escaped();
-		$errmsg = wfMessage( $msg, $parameters )->inContentLanguage()->escaped();
-		$source = htmlspecialchars( str_replace( "\n", ' ', $this->tex ) );
-		return "<strong class=\"error texerror\">$mf ($errmsg): $source</strong>\n";
+		$error = wfMessage( 'math_failure', wfMessage( $msg, $parameters ) )
+			->plaintextParams( $this->tex )
+			->inContentLanguage()->escaped();
+		// The legacy parser would take raw line breaks as paragraphs and list items
+		return Html::rawElement( 'span', [ 'class' => 'error texerror' ], str_replace( "\n", '<br>', $error ) );
 	}
 
 	/**
