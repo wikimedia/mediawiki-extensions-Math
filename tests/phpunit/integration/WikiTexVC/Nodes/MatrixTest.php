@@ -97,7 +97,8 @@ class MatrixTest extends MediaWikiIntegrationTestCase {
 		return [
 			'array' => [ 'array', '/^<mtable/' ],
 			'aligned' => [ 'aligned', '/^<mtable/' ],
-			'matrix' => [ 'matrix', '/^<mrow[^>]*><mo[^>]*><\/mo><mtable/' ],
+			'matrix' => [ 'matrix', '/^<mtable>.*<\/mtable>$/' ],
+			'smallmatrix' => [ 'smallmatrix', '/^<mtable class="mwe-math-smallmatrix">.*<\/mtable>$/' ],
 			'pmatrix' => [ 'pmatrix', '/^<mrow[^>]*><mo[^>]*>\(<\/mo>.*<mo[^>]*>\)<\/mo><\/mrow>$/' ],
 			'cases' => [ 'cases', '/^<mrow[^>]*><mo[^>]*>{<\/mo>.*mwe-math-columnalign-l/' ],
 		];

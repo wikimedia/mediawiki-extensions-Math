@@ -340,6 +340,10 @@ class Matrix extends TexArray {
 			$mtable->setAttribute( 'displaystyle', 'true' );
 			return $mtable;
 		}
+		if ( $definition['open'] === '' && $definition['close'] === '' ) {
+			// matrix and smallmatrix have no delimiters, so there is nothing to fence (T439795)
+			return $mtable;
+		}
 		$open = new MMLmo( TexClass::OPEN, [], $definition['open'] );
 		// MathJax gives an empty closing fence the width of a null delimiter.
 		$close = new MMLmo( TexClass::CLOSE,
