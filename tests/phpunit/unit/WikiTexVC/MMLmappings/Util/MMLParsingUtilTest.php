@@ -35,7 +35,7 @@ class MMLParsingUtilTest extends MediaWikiUnitTestCase {
 	public static function provideMathrmInside() {
 		return [
 			'\\mathbf' => [ Variants::BOLD, Variants::NORMAL ],
-			'\\boldsymbol' => [ Variants::BOLDITALIC, Variants::BOLDITALIC ],
+			'\\boldsymbol' => [ Variants::BOLDITALIC, Variants::BOLD ],
 			'no font' => [ null, Variants::NORMAL ],
 		];
 	}

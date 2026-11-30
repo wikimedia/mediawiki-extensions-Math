@@ -190,17 +190,18 @@ class Literal extends TexNode {
 		if ( $resIdentifier == null ) {
 			return new MMLarray();
 		}
-		return $this->parseIdentifier( $passedArgs, $input, MMLutil::uc2xNotation( $resIdentifier[0] ),
+		return $this->parseIdentifier( $passedArgs, MMLutil::uc2xNotation( $resIdentifier[0] ),
 			$resIdentifier[1] ?? [] );
 	}
 
-	private function parseIdentifier( array $passedArgs, string $name, string $uc, array $attrs = [] ): MMLbase {
-		// tbd verify rule: Lowercase name ("operator" instead "Operator") seems to
-		// indicate additional italic mathvariant when bold already
-		if ( !ctype_upper( $name ) ) {
-			if ( isset( $passedArgs['mathvariant'] ) && $passedArgs['mathvariant'] === Variants::BOLD ) {
-				$passedArgs['mathvariant'] = $passedArgs['mathvariant'] . "-" . Variants::ITALIC;
-			}
+	private function parseIdentifier( array $passedArgs, string $uc, array $attrs = [] ): MMLbase {
+		// Upright symbols such as \Gamma stay upright in bold, others become bold italic
+		$upright = ( $attrs['mathvariant'] ?? null ) === Variants::NORMAL;
+		$variant = $passedArgs['mathvariant'] ?? null;
+		if ( $upright && $variant === Variants::BOLDITALIC ) {
+			$passedArgs['mathvariant'] = Variants::BOLD;
+		} elseif ( !$upright && $variant === Variants::BOLD ) {
+			$passedArgs['mathvariant'] = Variants::BOLDITALIC;
 		}
 
 		$args = array_merge( $attrs, $passedArgs );

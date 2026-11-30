@@ -51,6 +51,16 @@ class MMLRenderTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringContainsString( '&#x1D7D2;', $mathMLtexVC );
 	}
 
+	public function testBoldUppercaseGreek() {
+		$input = "\\mathbf{\\Gamma}, {\\bf \\Omega}, \\boldsymbol{\\Delta \\Alpha \\gamma}";
+		$mathMLtexVC = html_entity_decode( $this->generateMML( $input ) );
+		$this->assertStringContainsString( '𝚪', $mathMLtexVC );
+		$this->assertStringContainsString( '𝛀', $mathMLtexVC );
+		$this->assertStringContainsString( '𝚫', $mathMLtexVC );
+		$this->assertStringContainsString( '𝐀', $mathMLtexVC );
+		$this->assertStringContainsString( '𝜸', $mathMLtexVC );
+	}
+
 	public function testNoLimits() {
 		$input = "\\displaystyle \int\\nolimits_0^\infty f(x) dx";
 		$mathMLtexVC = $this->generateMML( $input );

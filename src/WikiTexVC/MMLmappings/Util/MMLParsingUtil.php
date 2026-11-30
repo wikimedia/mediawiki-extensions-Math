@@ -57,7 +57,7 @@ class MMLParsingUtil {
 				// fontmath.ltx: swh:1:cnt:bf414e27aee7a8213b23194ebaad6583a8b5f2dc;lines=59-69
 				$passedVariant = $passedArgs['mathvariant'] ?? '';
 				if ( $passedVariant === Variants::BOLDITALIC ) {
-					$args = [ 'mathvariant' => $passedVariant ];
+					$args = [ 'mathvariant' => Variants::BOLD ];
 					break;
 				}
 				$args = [ 'mathvariant' => Variants::NORMAL ];
