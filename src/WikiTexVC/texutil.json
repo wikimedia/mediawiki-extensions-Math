@@ -104,6 +104,8 @@
 		"delimiter": [
 			"",
 			{
+				"lspace": "0",
+				"rspace": "0",
 				"stretchy": "true",
 				"symmetric": "true"
 			}
