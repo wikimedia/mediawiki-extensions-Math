@@ -299,8 +299,10 @@ class Literal extends TexNode {
 	protected function namedOp( RenderContext $ctx, ?string $uc = null ): MMLbase {
 		// TexArray::linkArgs() sets whether an argument follows, which gets an apply function
 		$applyFct = BaseParsing::getApplyFct( $ctx );
+		// MathJax treats an mo missing from its operator dictionary, such as lim sup, as a relation
 		return new MMLarray(
-			new MMLmo( "", $this->attributes( $ctx ), $uc ?? ltrim( trim( $this->getStart() ), '\\' ) ), $applyFct );
+			new MMLmo( TexClass::OP, $this->attributes( $ctx ), $uc ?? ltrim( trim( $this->getStart() ), '\\' ) ),
+			$applyFct );
 	}
 
 	/** MathJax \mod: swh:1:cnt:e9fc665797bcb6bdc58f25de1944c8c68d0fd764;lines=700-704 */

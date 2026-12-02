@@ -124,10 +124,10 @@ class MMLRenderTest extends MediaWikiIntegrationTestCase {
 	public function testLimOperatorSpacing() {
 		$input = "\liminf v, \limsup w \injlim x \projlim y";
 		$mathMLtexVC = $this->generateMML( $input );
-		$this->assertStringContainsString( "lim inf", $mathMLtexVC );
-		$this->assertStringContainsString( "lim sup", $mathMLtexVC );
-		$this->assertStringContainsString( "inj lim", $mathMLtexVC );
-		$this->assertStringContainsString( "proj lim", $mathMLtexVC );
+		$this->assertStringContainsString( "lim&#x2006;inf", $mathMLtexVC );
+		$this->assertStringContainsString( "lim&#x2006;sup", $mathMLtexVC );
+		$this->assertStringContainsString( "inj&#x2006;lim", $mathMLtexVC );
+		$this->assertStringContainsString( "proj&#x2006;lim", $mathMLtexVC );
 	}
 
 	public function testTrimNull() {

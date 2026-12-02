@@ -2863,7 +2863,7 @@
 		"ams_required": true,
 		"callback": [
 			"MediaWiki\\Extension\\Math\\WikiTexVC\\Nodes\\Literal::namedOp",
-			"inj lim"
+			"inj lim"
 		],
 		"nullary_macro": true,
 		"op_limits": "displaylimits",
@@ -3198,7 +3198,7 @@
 	"\\liminf": {
 		"callback": [
 			"MediaWiki\\Extension\\Math\\WikiTexVC\\Nodes\\Literal::namedOp",
-			"lim inf"
+			"lim inf"
 		],
 		"latex_function_names": true,
 		"op_limits": "displaylimits",
@@ -3212,7 +3212,7 @@
 	"\\limsup": {
 		"callback": [
 			"MediaWiki\\Extension\\Math\\WikiTexVC\\Nodes\\Literal::namedOp",
-			"lim sup"
+			"lim sup"
 		],
 		"latex_function_names": true,
 		"op_limits": "displaylimits",
@@ -4512,7 +4512,7 @@
 		"ams_required": true,
 		"callback": [
 			"MediaWiki\\Extension\\Math\\WikiTexVC\\Nodes\\Literal::namedOp",
-			"proj lim"
+			"proj lim"
 		],
 		"nullary_macro": true,
 		"op_limits": "displaylimits",
