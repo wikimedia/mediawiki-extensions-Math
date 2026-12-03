@@ -5,6 +5,7 @@ namespace MediaWiki\Extension\Math\WikiTexVC\MMLmappings\Util;
 use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\TexConstants\Tag;
 use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\TexConstants\TexClass;
 use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\TexConstants\Variants;
+use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLarray;
 use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLbase;
 use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmo;
 use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmpadded;
@@ -52,9 +53,10 @@ class MMLParsingUtil {
 			case "textrm":
 				break;
 			case "mathrm":
-				// Bold always has precedence
+				// \boldsymbol keeps \mathrm bold, as the bold math version of TeX does; \mathbf does not
+				// fontmath.ltx: swh:1:cnt:bf414e27aee7a8213b23194ebaad6583a8b5f2dc;lines=59-69
 				$passedVariant = $passedArgs['mathvariant'] ?? '';
-				if ( str_contains( $passedVariant, 'bold' ) ) {
+				if ( $passedVariant === Variants::BOLDITALIC ) {
 					$args = [ 'mathvariant' => $passedVariant ];
 					break;
 				}
@@ -117,10 +119,6 @@ class MMLParsingUtil {
 		);
 	}
 
-	private static function addToChr( string $chr, string $base ): string {
-		return strtoupper( dechex( mb_ord( $chr ) + hexdec( $base ) ) );
-	}
-
 	public static function getIntentContent( ?string $input ): ?string {
 		if ( !$input ) {
 			return null;
@@ -156,17 +154,16 @@ class MMLParsingUtil {
 	}
 
 	/**
-	 * Converts a rendered MathML string to a XML tree and adds the attributes from input
-	 * to the top-level element.Valid attributes for adding are "arg" and "intent.
+	 * Adds the intent attributes to the top-level MathML node.
+	 * Valid attributes for adding are "arg" and "intent".
 	 * It overwrites pre-existing attributes in the top-level element.
-	 * TBD: currently contains a hacky way to remove xml header in the output string
-	 * example:" <msup intent="_($op,_of,$arg)">" intent attributes comes from input variables
-	 * @param string $renderedMML defines input MathML string
+	 * Example: <msup intent="_($op,_of,$arg)">
+	 * @param MMLbase $renderedMML defines input MathML tree
 	 * @param array $intentContentAtr defines attributes to add
-	 * @return string MML with added attributes
+	 * @return MMLbase MML with added attributes
 	 */
-	public static function forgeIntentToTopElement( string $renderedMML, $intentContentAtr ) {
-		if ( !$intentContentAtr || !$renderedMML ) {
+	public static function forgeIntentToTopElement( MMLbase $renderedMML, array $intentContentAtr ): MMLbase {
+		if ( !$intentContentAtr || $renderedMML->isEmpty() ) {
 			return $renderedMML;
 		}
 
@@ -174,53 +171,62 @@ class MMLParsingUtil {
 	}
 
 	/**
-	 * Add parameters from aattributes to the MML string
-	 * @param string $renderedMML defines input MathML string
+	 * Add parameters from attributes to the MathML tree.
+	 * @param MMLbase $renderedMML defines input MathML tree
 	 * @param array $intentContentAtr defines attributes to add
 	 * @param string $elementTag element tag when using foundNodes
 	 * @param bool $useFoundNodes use found nodes
-	 * @return string MML with added attributes
+	 * @return MMLbase MML with added attributes
 	 */
 	public static function addAttributesToMML(
-		string $renderedMML, array $intentContentAtr, string $elementTag, bool $useFoundNodes = false
-	): string {
-		$xml = simplexml_load_string( $renderedMML );
-		if ( !$xml ) {
-			return "";
+		MMLbase $renderedMML, array $intentContentAtr, string $elementTag, bool $useFoundNodes = false
+	): MMLbase {
+		if ( $renderedMML->isEmpty() ) {
+			return $renderedMML;
 		}
 		if ( $useFoundNodes ) {
-			$foundNodes = $xml->xpath( $elementTag );
-			if ( !( $foundNodes !== null && count( $foundNodes ) >= 1 ) ) {
-				return $renderedMML;
-			}
+			// implementation missing T423966
+			return $renderedMML;
+		}
+		if ( isset( $intentContentAtr["intent"] ) && is_string( $intentContentAtr["intent"] ) ) {
+			$renderedMML->setAttribute( "intent", $intentContentAtr["intent"] );
 		}
 
-		if ( isset( $intentContentAtr["intent"] ) ) {
-			if ( isset( $xml["intent"] ) ) {
-				$xml["intent"] = $intentContentAtr["intent"];
-			} elseif ( $intentContentAtr["intent"] != null && is_string( $intentContentAtr["intent"] ) ) {
-				$xml->addAttribute( "intent", $intentContentAtr["intent"] );
-			}
+		if ( isset( $intentContentAtr["arg"] ) && is_string( $intentContentAtr["arg"] ) ) {
+			$renderedMML->setAttribute( "arg", $intentContentAtr["arg"] );
 		}
-		if ( isset( $intentContentAtr["arg"] ) ) {
-			if ( isset( $xml["arg"] ) ) {
-				$xml["arg"] = $intentContentAtr["arg"];
-			} elseif ( $intentContentAtr["arg"] != null && is_string( $intentContentAtr["arg"] ) ) {
-				$xml->addAttribute( "arg", $intentContentAtr["arg"] );
-			}
-		}
+		return $renderedMML;
+	}
 
-		$hackyXML = str_replace( "<?xml version=\"1.0\"?>", "", $xml->asXML() );
-		return str_replace( "\n", "", $hackyXML );
+	/**
+	 * Sets $attributes on the first element in $mml; an MMLarray only groups elements and has no attributes
+	 * of its own
+	 * @param MMLbase $mml
+	 * @param array<string,?string> $attributes
+	 * @return MMLbase $mml
+	 */
+	public static function addAttributesToFirstElement( MMLbase $mml, array $attributes ): MMLbase {
+		$element = $mml;
+		while ( $element instanceof MMLarray && $element->getChildren() ) {
+			$element = $element->getChildren()[0];
+		}
+		if ( $element instanceof MMLbase && !$element instanceof MMLarray ) {
+			foreach ( $attributes as $name => $value ) {
+				if ( $value !== null ) {
+					$element->setAttribute( $name, $value );
+				}
+			}
+		}
+		return $mml;
 	}
 
 	public static function forgeIntentToSpecificElement(
-		string $renderedMML, array $intentContentAtr, string $elementTag
-	): string {
-		if ( !$intentContentAtr || !$renderedMML || !$elementTag ) {
+		MMLbase $renderedMML, array $intentContentAtr, string $elementTag
+	): MMLbase {
+		if ( !$intentContentAtr || !$elementTag || $renderedMML->isEmpty() ) {
 			return $renderedMML;
 		}
-		return self::addAttributesToMML( $elementTag, $intentContentAtr, $elementTag, true );
+		return self::addAttributesToMML( $renderedMML, $intentContentAtr, $elementTag, true );
 	}
 
 }

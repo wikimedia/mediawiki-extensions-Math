@@ -14,16 +14,11 @@ use MediaWiki\Registration\ExtensionRegistry;
 use Wikibase\Client\WikibaseClient;
 use Wikibase\Lib\Formatters\SnakFormatter;
 
+/** @phpcs-require-sorted-array */
 return [
 	'Math.CheckerFactory' => static function ( MediaWikiServices $services ): InputCheckFactory {
 		return new InputCheckFactory(
-			new ServiceOptions(
-				InputCheckFactory::CONSTRUCTOR_OPTIONS,
-				$services->getMainConfig()
-			),
-			$services->getMainWANObjectCache(),
-			$services->getHttpRequestFactory(),
-			LoggerFactory::getInstance( 'Math' )
+			$services->getMainWANObjectCache()
 		);
 	},
 	'Math.Config' => static function ( MediaWikiServices $services ): MathConfig {
@@ -32,12 +27,11 @@ return [
 			ExtensionRegistry::getInstance()
 		);
 	},
+	'Math.MathMLTreeVisitor' => static function ( MediaWikiServices $services ): VisitorFactory {
+		return new VisitorFactory();
+	},
 	'Math.RendererFactory' => static function ( MediaWikiServices $services ): RendererFactory {
 		return new RendererFactory(
-			new ServiceOptions(
-				RendererFactory::CONSTRUCTOR_OPTIONS,
-				$services->getMainConfig()
-			),
 			Math::getMathConfig( $services ),
 			$services->getUserOptionsLookup(),
 			LoggerFactory::getInstance( 'Math' ),
@@ -57,8 +51,5 @@ return [
 			new MathFormatter( SnakFormatter::FORMAT_HTML ),
 			LoggerFactory::getInstance( 'Math' )
 		);
-	},
-	'Math.MathMLTreeVisitor' => static function ( MediaWikiServices $services ): VisitorFactory {
-		return new VisitorFactory();
 	}
 ];

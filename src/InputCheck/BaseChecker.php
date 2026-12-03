@@ -2,33 +2,29 @@
 
 namespace MediaWiki\Extension\Math\InputCheck;
 
-use MediaWiki\Extension\Math\MathConfig;
-use MediaWiki\MediaWikiServices;
 use MediaWiki\Message\Message;
-use stdClass;
 
 /**
  * MediaWiki math extension
  *
- * @copyright 2002-2014 Tomasz Wegrzanowski, Brion Vibber, Moritz Schubotz,
+ * @copyright 2002-2014 Tomasz Wegrzanowski, Brooke Vibber, Moritz Schubotz,
  * and other MediaWiki contributors
  * @license GPL-2.0-or-later
  * @author Moritz Schubotz
  */
 abstract class BaseChecker {
-	protected string $inputTeX;
 	protected ?string $validTeX = null;
 	/** @var bool */
 	protected $isValid = false;
-	protected bool $purge = false;
 
 	/**
-	 * @param string $tex the TeX InputString to be checked
+	 * @param string $inputTeX the TeX InputString to be checked
 	 * @param bool $purge if true, the cache will be purged
 	 */
-	public function __construct( $tex = '', bool $purge = false ) {
-		$this->inputTeX = $tex;
-		$this->purge = $purge;
+	public function __construct(
+		protected readonly string $inputTeX = '',
+		protected bool $purge = false,
+	) {
 		$this->isValid = false;
 	}
 
@@ -58,32 +54,5 @@ abstract class BaseChecker {
 
 	public function setPurge( bool $purge ) {
 		$this->purge = $purge;
-	}
-
-	/**
-	 * @see https://phabricator.wikimedia.org/T119300
-	 * @param stdClass $e
-	 * @param string $host
-	 * @return Message
-	 */
-	protected function errorObjectToMessage( stdClass $e, $host = 'invalid' ): Message {
-		if ( isset( $e->error->message ) ) {
-			if ( $e->error->message === 'Illegal TeX function' ) {
-				return Message::newFromKey( 'math_unknown_function', $e->error->found );
-			} elseif ( preg_match( '/Math extension/', $e->error->message ) ) {
-				// TODO: inject once checker is refactored more
-				$mode = MediaWikiServices::getInstance()
-					->get( 'Math.Config' )
-					->getRenderingModeName( MathConfig::MODE_MATHML );
-				$msg = $e->error->message;
-				return Message::newFromKey( 'math_invalidresponse', $mode, $host, $msg );
-			}
-
-			return Message::newFromKey( 'math_syntax_error' );
-		} elseif ( isset( $e->error->details ) ) {
-			return Message::newFromKey( 'math_other_error', $e->error->details );
-		}
-
-		return Message::newFromKey( 'math_unknown_error' );
 	}
 }

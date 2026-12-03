@@ -4,30 +4,19 @@ declare( strict_types = 1 );
 
 namespace MediaWiki\Extension\Math\WikiTexVC\Nodes;
 
+use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLbase;
+use MediaWiki\Extension\Math\WikiTexVC\Render\RenderContext;
+
 class Fun4 extends TexNode {
 
-	/** @var string */
-	protected $fname;
-	/** @var TexNode */
-	protected $arg1;
-	/** @var TexNode */
-	protected $arg2;
-	/** @var TexNode */
-	protected $arg3;
-	/** @var TexNode */
-	protected $arg4;
-
-	public function __construct( string $fname,
-								 TexNode $arg1,
-								 TexNode $arg2,
-								 TexNode $arg3,
-								 TexNode $arg4 ) {
+	public function __construct(
+		protected readonly string $fname,
+		protected readonly TexNode $arg1,
+		protected readonly TexNode $arg2,
+		protected readonly TexNode $arg3,
+		protected readonly TexNode $arg4,
+	) {
 		parent::__construct( $fname, $arg1, $arg2, $arg3, $arg4 );
-		$this->fname = $fname;
-		$this->arg1 = $arg1;
-		$this->arg2 = $arg2;
-		$this->arg3 = $arg3;
-		$this->arg4 = $arg4;
 	}
 
 	public function getFname(): string {
@@ -66,8 +55,17 @@ class Fun4 extends TexNode {
 	}
 
 	/** @inheritDoc */
-	public function toMMLTree( array $arguments = [], array &$state = [] ) {
-		return $this->parseToMML( $this->fname, $arguments, $state );
+	public function toMMLTree( RenderContext $ctx = new RenderContext() ): MMLbase {
+		return $this->parseToMML( $this->fname, $ctx );
+	}
+
+	/** MathJax MathChoice: swh:1:cnt:0dc9c1b9d75e51da3f0b700e6e3286b5f8072d72;lines=2281-2287 */
+	protected function mathChoice( RenderContext $ctx ): MMLbase {
+		// The arguments are the material for display, text, script and scriptscript style.
+		// tex.web: swh:1:cnt:62374028b2c5947fdcec6462027d6a37d1bd8444;lines=14372-14377
+		$choice = $ctx->isDisplayStyle() ? 1 : $ctx->getScriptLevel() + 2;
+		// getArgs()[0] is \mathchoice itself
+		return $this->renderChild( $this->getArgs()[$choice], $ctx );
 	}
 
 	/** @inheritDoc */

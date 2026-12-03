@@ -3,6 +3,7 @@
 		"authors": [
 			"Amire80",
 			"Bashkorttan",
+			"Daisy40",
 			"Diman Russkov",
 			"Dirruw'o",
 			"Frhdkazan",
@@ -24,14 +25,13 @@
 			"Putnik",
 			"Redredsonia",
 			"Serhio Magpie",
+			"Shabe",
 			"Shaleych",
 			"Stjn",
 			"Translatobecomer",
 			"Vlad5250",
 			"Wikisaurus",
-			"Ядерный Трамвай",
-			"Shabe",
-			"Daisy40"
+			"Ядерный Трамвай"
 		]
 	},
 	"math-desc": "Отображает математические формулы в тегах <code>&lt;math&gt;</code> ... <code>&lt;/math&gt;</code>",
@@ -117,9 +117,9 @@
 	"math_unknown_error": "неизвестная ошибка",
 	"math_unknown_function": "неизвестная функция «$1»",
 	"mw-math-latexml": "LaTeXML (экспериментальный; использует MathML)",
-	"mw-math-mathjax": "Отрисовка MathJax на стороне пользователя (для браузеров с ограниченной поддержкой MathML)",
-	"mw-math-mathml": "SVG (MathML можно включить с помощью плагина для браузера)",
-	"mw-math-native": "MathML (экспериментально; без изображений)",
+	"mw-math-mathjax": "MathML с SVG-изображением (отрисовка MathJax на стороне пользователя)",
+	"mw-math-mathml": "MathML с SVG-изображением (отрисовка MathJax на стороне сервера)",
+	"mw-math-native": "только MathML",
 	"mw-math-source": "LaTeX-разметка (для текстовых браузеров)",
 	"prefs-math": "Отображение формул",
 	"mathstatus": "Состояние Math",
@@ -140,5 +140,7 @@
 	"math-wikibase-special-form-button": "Информация о запросе",
 	"math-wikibase-special-error-header": "Ошибка",
 	"math-wikibase-special-error-invalid-argument": "Указанный вами ID элемента Wikibase не существует.",
-	"math-wikibase-special-error-unknown": "Произошла неизвестная ошибка при получении данных из Wikibase."
+	"math-wikibase-special-error-unknown": "Произошла неизвестная ошибка при получении данных из Wikibase.",
+	"math-editpage-insert-inline": "Математическая формула (строчная)",
+	"math-editpage-insert-block": "Математическая формула (блочная)"
 }

@@ -104,7 +104,7 @@
 	"mw-math-latexml": "لته ایکس‌ام ال (تجربی؛ از مت‌ ام‌ال استفاده می‌کند)",
 	"mw-math-mathjax": "رندر کردن MathJax در سمت کاربر (برای مرورگرهایی با پشتیبانی محدود از MathML)",
 	"mw-math-mathml": "MathML همراه SVG یا PNG جایگزین (توصیه شده برای مرورگرهای مدرن و ابزارهای کمکی)",
-	"mw-math-native": "MathML (آزمایشی؛ فاقد تصویر)",
+	"mw-math-native": "فقط MathML",
 	"mw-math-source": "در قالب LaTeX باقی بماند (برای مرورگرهای متنی)",
 	"prefs-math": "نمایش ریاضیات",
 	"mathstatus": "وضعیت ریاضی",
@@ -124,5 +124,7 @@
 	"math-wikibase-special-form-button": "درخواست اطلاعات",
 	"math-wikibase-special-error-header": "خطا",
 	"math-wikibase-special-error-invalid-argument": "شناسه‌ای که برای مورد ویکی‌پایگاه مشخص کردید موجود نیست.",
-	"math-wikibase-special-error-unknown": "خطای ناشناخته‌ای در زمان واکشی داده از ویکی‌پایگاه رخ داد."
+	"math-wikibase-special-error-unknown": "خطای ناشناخته‌ای در زمان واکشی داده از ویکی‌پایگاه رخ داد.",
+	"math-editpage-insert-inline": "فرمول ریاضی (درخط)",
+	"math-editpage-insert-block": "فرمول ریاضی (بلوک)"
 }

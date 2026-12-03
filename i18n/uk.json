@@ -8,16 +8,16 @@
 			"Ice bulldog",
 			"Ignatgg",
 			"Macofe",
+			"MonX94",
 			"Movses",
 			"Olion",
 			"Olvin",
 			"Piramidion",
+			"Repakr",
 			"Vlad5250",
 			"Ypryima",
 			"Ата",
-			"Тест",
-			"MonX94",
-			"Repakr"
+			"Тест"
 		]
 	},
 	"math-desc": "Відображає математичні формули у тегах <code>&lt;math&gt;</code> … <code>&lt;/math&gt;</code>",
@@ -130,5 +130,7 @@
 	"math-wikibase-special-form-button": "Запит на інформацію",
 	"math-wikibase-special-error-header": "Помилка",
 	"math-wikibase-special-error-invalid-argument": "Вказаний вами ID елемента Вікібази не існує.",
-	"math-wikibase-special-error-unknown": "Сталася невідома помилка під час отримання даних з Вікібази."
+	"math-wikibase-special-error-unknown": "Сталася невідома помилка під час отримання даних з Вікібази.",
+	"math-editpage-insert-inline": "Математична формула (рядкова)",
+	"math-editpage-insert-block": "Математична формула (блокова)"
 }

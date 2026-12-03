@@ -121,5 +121,7 @@
 	"math-wikibase-special-form-button": "Információk lekérése",
 	"math-wikibase-special-error-header": "Hiba",
 	"math-wikibase-special-error-invalid-argument": "A megadott Wikibase-elemazonosító nem létezik.",
-	"math-wikibase-special-error-unknown": "Ismeretlen hiba történt az adatok Wikibase-ből való lekérése közben."
+	"math-wikibase-special-error-unknown": "Ismeretlen hiba történt az adatok Wikibase-ből való lekérése közben.",
+	"math-editpage-insert-inline": "Matematikai képlet (sorközi)",
+	"math-editpage-insert-block": "Matematikai képlet (külön soros)"
 }
