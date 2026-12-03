@@ -209,7 +209,7 @@ class ParserHooksHandler extends ExtensionTagHandler implements
 	 * @param string &$text
 	 */
 	public function onParserAfterTidy( $parser, &$text ) {
-		$this->renderBatch( $parser );
+		$this->renderBatch();
 
 		foreach ( $this->mathLazyRenderBatchCompleted as $key => $value ) {
 			$count = 0;
@@ -221,7 +221,7 @@ class ParserHooksHandler extends ExtensionTagHandler implements
 		}
 	}
 
-	private function renderBatch( Parser $parser ) {
+	private function renderBatch() {
 		if ( !$this->mathLazyRenderBatch ) {
 			return;
 		}
