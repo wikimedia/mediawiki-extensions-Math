@@ -162,6 +162,31 @@ class BaseParsingTest extends MediaWikiIntegrationTestCase {
 			substr_count( $mml, '<mtd class="mwe-math-columnalign-l"><mrow data-mjx-texclass="ORD"></mrow>' ), $mml );
 	}
 
+	public static function provideTrailingRow(): array {
+		// Cases from T444091; TeX is the reference.
+		return [
+			'aligned ending in {}' => [ '\\begin{aligned} x &= 1, \\\\ y &= 2. \\\\ {} \\end{aligned}', 3 ],
+			'matrix padded with {}' => [ '\\begin{matrix}{}\\\\ S+S\\xrightarrow{\\beta}S+R \\\\{}\\end{matrix}', 3 ],
+			'pmatrix ending in {}' => [ '\\begin{pmatrix} a \\\\ b \\\\ {} \\end{pmatrix}', 3 ],
+			'aligned ending in a line break' => [ '\\begin{aligned} x &= 1, \\\\ y &= 2. \\\\ \\end{aligned}', 2 ],
+			'pmatrix ending in a line break' => [ '\\begin{pmatrix} a \\\\ b \\\\ \\end{pmatrix}', 2 ],
+			// The example from T386787
+			'bmatrix ending in a line break' => [ '\\begin{bmatrix} 1 & 0 \\\\ \\end{bmatrix}', 1 ],
+			'bmatrix ending in a line break, on several lines' => [
+				"\\begin{bmatrix}\n1 & 0 \\\\\n\\end{bmatrix}", 1 ],
+			'empty row in the middle' => [ '\\begin{matrix} a \\\\ \\\\ b \\end{matrix}', 3 ],
+			'{} row in the middle' => [ '\\begin{matrix} a \\\\ {} \\\\ b \\end{matrix}', 3 ],
+		];
+	}
+
+	/**
+	 * @dataProvider provideTrailingRow
+	 */
+	public function testTrailingRow( string $tex, int $rows ) {
+		$mml = (string)( new TexVC() )->parse( $tex )->toMMLTree();
+		$this->assertSame( $rows, substr_count( $mml, '<mtr' ), $mml );
+	}
+
 	public static function provideColumnSpacing(): array {
 		return [
 			'align' => [ '\\begin{align} a &= b \\end{align}', 'class="mwe-math-columnspacing-0em-2em"' ],

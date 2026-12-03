@@ -252,6 +252,22 @@ class Matrix extends TexArray {
 		return '\\\\' . $rowSpecs;
 	}
 
+	/**
+	 * Whether a cell holds nothing at all. Unlike TexNode::isEmpty(), an empty group {}
+	 * counts as content, because TeX treats it as an empty Ord atom (T444091).
+	 */
+	private static function isEmptyCell( TexNode $node ): bool {
+		if ( $node instanceof TexArray && $node->isCurly() ) {
+			return false;
+		}
+		foreach ( $node->getArgs() as $arg ) {
+			if ( $arg instanceof TexNode ? !self::isEmptyCell( $arg ) : ( is_string( $arg ) && $arg !== '' ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** @inheritDoc */
 	public function toMMLTree( RenderContext $ctx = new RenderContext() ): MMLbase {
 		$definition = $this->definition();
@@ -299,7 +315,7 @@ class Matrix extends TexArray {
 				if ( $texclass ) {
 					$mtdAttributes['class'] = $texclass;
 				}
-				$isEmptyLine = $isEmptyLine && $usedArg->isEmpty();
+				$isEmptyLine = $isEmptyLine && self::isEmptyCell( $usedArg );
 				if ( preg_match( '/^aligned(at)?$/', $this->top ) && ( $align[$colNo] ?? '' ) === 'l' ) {
 					// amsmath starts each left column with {}
 					// aligned swh:1:cnt:e05c33e5d589cd1cb1ab6d74840bb02ea6f08273;lines=3927
