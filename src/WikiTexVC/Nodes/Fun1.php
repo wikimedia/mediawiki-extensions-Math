@@ -171,10 +171,11 @@ class Fun1 extends TexNode {
 
 	/** MathJax \pmod and \pod: swh:1:cnt:e9fc665797bcb6bdc58f25de1944c8c68d0fd764;lines=699-709 */
 	protected function pmod( RenderContext $ctx ): MMLbase {
-		// amsmath \pod and \pmod: \mkern8mu (inline) and \mkern6mu
+		// amsmath \pod and \pmod: \mkern18mu in displaystyle, \mkern8mu otherwise, and \mkern6mu
 		// swh:1:cnt:e05c33e5d589cd1cb1ab6d74840bb02ea6f08273;lines=2068-2070
+		$before = $ctx->isDisplayStyle() ? 18 : 8;
 		return new MMLmrow( TexClass::ORD, [],
-			new MMLmspace( "", [ "width" => MMLutil::round2em( 8 / 18 ) ] ),
+			new MMLmspace( "", [ "width" => MMLutil::round2em( $before / 18 ) ] ),
 			new MMLmo( "", [ "stretchy" => "false" ], "(" ),
 			new MMLmi( "", [], "mod" ),
 			new MMLmspace( "", [ "width" => MMLutil::round2em( 6 / 18 ) ] ),

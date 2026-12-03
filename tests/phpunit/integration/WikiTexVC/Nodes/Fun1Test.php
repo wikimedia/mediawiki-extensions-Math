@@ -86,6 +86,24 @@ class Fun1Test extends MediaWikiIntegrationTestCase {
 			'Should ignore unknown functions.' );
 	}
 
+	/**
+	 * amsmath puts \mkern18mu before the parenthesis of \pmod in displaystyle and \mkern8mu otherwise
+	 * @dataProvider providePmodStyles
+	 */
+	public function testPmodSpaceBeforeParenthesis( int $style, string $width ) {
+		$f = new Fun1( '\\pmod', new Literal( 'm' ) );
+		$this->assertStringStartsWith( "<mrow data-mjx-texclass=\"ORD\"><mspace width=\"$width\"></mspace>",
+			(string)$f->toMMLTree( new RenderContext( style: $style ) ) );
+	}
+
+	public static function providePmodStyles(): array {
+		return [
+			'display' => [ RenderContext::DISPLAY, '1em' ],
+			'text' => [ RenderContext::TEXT, '0.444em' ],
+			'script' => [ RenderContext::SCRIPT, '0.444em' ],
+		];
+	}
+
 	public function testExtractIdentifierMods() {
 		$f = new Fun1( '\\mathbf', new Literal( 'B' ) );
 		$this->assertEquals( [ '\\mathbf{B}' ], $f->getModIdent(),
