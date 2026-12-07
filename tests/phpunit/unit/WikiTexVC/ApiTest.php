@@ -2,6 +2,8 @@
 
 namespace MediaWiki\Extension\Math\Tests\WikiTexVC;
 
+use MediaWiki\Extension\Math\WikiTexVC\Nodes\Literal;
+use MediaWiki\Extension\Math\WikiTexVC\ParserUtil;
 use MediaWiki\Extension\Math\WikiTexVC\SyntaxError;
 use MediaWiki\Extension\Math\WikiTexVC\TexVC;
 use MediaWikiUnitTestCase;
@@ -22,7 +24,7 @@ class ApiTest extends MediaWikiUnitTestCase {
 		$this->texVC = new TexVC();
 	}
 
-	public function provideTestCases() {
+	public static function provideTestCases() {
 		$testCases = [
 			[
 				'in' => '\\newcommand{\\text{do evil things}}',
@@ -147,6 +149,11 @@ class ApiTest extends MediaWikiUnitTestCase {
 				'in' => '{\\begin{aligned}a\\\\[-2.563pt]b\\\\c\\\\[2em]d\\end{aligned}}',
 				'ams_required' => true,
 			],
+			[
+				'in' => '\\tripledash',
+				'status' => 'C',
+				'details' => 'mhchem package required.'
+			]
 		];
 		foreach ( $testCases as $case ) {
 			yield $case['in'] => [ $case ];
@@ -225,12 +232,17 @@ class ApiTest extends MediaWikiUnitTestCase {
 		$this->assertEquals( 'y=x+2', $result['output'], $message );
 	}
 
-	public function testRetryParsing() {
-		$message = 'should retry parsing if oldmhchem is not set';
+	public function testMhchemWithSpace() {
 		$result = $this->texVC->check( '\\ce {A\\;+\\;B\\;->\\;C}', [ 'usemhchem' => true ] );
-		$this->assertEquals( '+', $result['status'], $message );
-		$this->assertEquals( 'mhchem-deprecation', $result['warnings'][0]['type'], $message );
-		$this->assertEquals( 'S', $result['warnings'][0]['details']['status'], $message );
+		$this->assertEquals( '+', $result['status'] );
+		$this->assertCount( 0, $result['warnings'] );
+		$this->assertStringNotContainsString( '\\ce', $result['output'] );
+	}
+
+	public function testMhchemWithoutBraces() {
+		$result = $this->texVC->check( 'K = [\\ce A]^\\alpha', [ 'usemhchem' => true ] );
+		$this->assertEquals( '+', $result['status'] );
+		$this->assertEquals( 'mhchem-deprecation', $result['warnings'][0]['type'] );
 	}
 
 	public function testDeprecationWarning() {
@@ -249,34 +261,68 @@ class ApiTest extends MediaWikiUnitTestCase {
 		$this->assertCount( 0, $result['warnings'], $message );
 	}
 
-	public function testNoRetry() {
-		$message = 'should not retry parsing if oldmhchem is set';
-		$result = $this->texVC->check( '\\ce {A\\;+\\;B\\;->\\notvalidcommand}',
-			[ 'usemhchem' => true, 'oldmhchem' => true ] );
-		$this->assertEquals( 'F', $result['status'], $message );
+	public function testMhchemFallbackToPlainTex() {
+		$result = $this->texVC->check( '\\ce{\\ce n}', [ 'usemhchem' => true ] );
+		$this->assertEquals( '+', $result['status'] );
+		$this->assertEquals( 'mhchem-deprecation', $result['warnings'][0]['type'] );
+	}
+
+	public function testMhchemInvalidCommand() {
+		$result = $this->texVC->check( '\\ce {A\\;+\\;B\\;->\\notvalidcommand}', [ 'usemhchem' => true ] );
+		$this->assertEquals( 'F', $result['status'] );
 	}
 
 	public function testSquareDq() {
-		$result = $this->texVC->check( ']_x',
-			[ 'usemhchem' => true, 'oldmhchem' => true ] );
+		$result = $this->texVC->check( ']_x', [ 'usemhchem' => true ] );
 		$this->assertEquals( ']_{x}', $result['output'] );
 	}
 
 	public function testSquareFq() {
-		$result = $this->texVC->check( ']_x^2',
-			[ 'usemhchem' => true, 'oldmhchem' => true ] );
+		$result = $this->texVC->check( ']_x^2', [ 'usemhchem' => true ] );
 		$this->assertEquals( ']_{x}^{2}', $result['output'] );
 	}
 
-	public function mhchemtexifiedTest() {
-		$result = $this->texVC->check( '\\longleftrightarrows',
-			[ 'usemhchemtexified' => true ] );
-		$this->assertEquals( '\\longleftrightarrows', $result['output'] );
+	public function testMhchemMacro() {
+		$result = $this->texVC->check( '\\longleftrightarrows', [ 'usemhchem' => true ] );
+		$this->assertEquals( '\\longleftrightarrows ', $result['output'] );
 	}
 
-	public function mhchemtexifiedTestFail() {
+	public function testMhchemMacroNeedsMhchem() {
 		$result = $this->texVC->check( '\\longleftrightarrows' );
 		$this->assertEquals( 'C', $result['status'] );
+		$this->assertEquals( 'mhchem package required.', $result['details'] );
+	}
+
+	public function testError() {
+		$options = ParserUtil::createOptions( [] );
+		unset( $options['debug'] );
+		$result = $this->texVC->check( '\\frac', $options );
+		$this->assertEquals( 'S', $result['status'] );
 		$this->assertFalse( $result['success'] );
 	}
+
+	public function testHandlingUnexpectedError() {
+		$result = $this->texVC->handleTexError( new \Exception( 'Unexpected error' ), [] );
+		$this->assertEquals( '-', $result['status'] );
+		$this->assertFalse( $result['success'] );
+		$this->assertEquals( 'Unexpected error', $result['details'] );
+	}
+
+	public function testPreProcessMhChemTeXify() {
+		$options = ParserUtil::createOptions( [] );
+		$options['usemhchem'] = true;
+		$input = $this->texVC->preProcessInput( $options, '\\ce{H2O}' );
+		$this->assertEquals( '{\mathrm {H} {\vphantom {A}}_{\smash[{t}]{2}}\mathrm {O} }', $input->render() );
+	}
+
+	public function testColonEquals() {
+		$result = $this->texVC->check( ':=' );
+		$this->assertEquals( '+', $result['status'] );
+		$this->assertEquals( ':=', $result['output'] );
+		// Check that the parse tree contains a single Literal node with ':='
+		$firstChild = $result['input']->first();
+		$this->assertInstanceOf( Literal::class, $firstChild );
+		$this->assertEquals( ':=', $firstChild->getArg() );
+	}
+
 }

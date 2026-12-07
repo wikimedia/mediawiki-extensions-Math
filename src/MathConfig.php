@@ -27,23 +27,18 @@ class MathConfig {
 
 	/** @var string use input tex as formula rendering */
 	public const MODE_SOURCE = 'source';
-
 	/** @var string render formula into MathML */
 	public const MODE_MATHML = 'mathml';
-
 	/** @var string render formula into LateXML */
 	public const MODE_LATEXML = 'latexml';
-
 	/** @var string render formula into MathML using PHP (currently in development) */
 	public const MODE_NATIVE_MML = 'native';
 	/** @var string render formula into MathML using PHP and output it via MathJax */
 	public const MODE_NATIVE_JAX = 'mathjax';
 
 	/** @var string[] a list of all supported rendering modes */
-	private const SUPPORTED_MODES = [
+	public const SUPPORTED_MODES = [
 		self::MODE_SOURCE,
-		self::MODE_LATEXML,
-		self::MODE_MATHML,
 		self::MODE_NATIVE_MML,
 		self::MODE_NATIVE_JAX
 	];
@@ -59,21 +54,11 @@ class MathConfig {
 		self::MODE_NATIVE_JAX => 9
 	];
 
-	private ServiceOptions $options;
-	private ExtensionRegistry $registry;
-
-	/**
-	 * @param ServiceOptions $options
-	 * @param ExtensionRegistry $registry
-	 */
 	public function __construct(
-		ServiceOptions $options,
-		ExtensionRegistry $registry
-
+		private readonly ServiceOptions $options,
+		private readonly ExtensionRegistry $registry,
 	) {
 		$options->assertRequiredOptions( self::CONSTRUCTOR_OPTIONS );
-		$this->options = $options;
-		$this->registry = $registry;
 	}
 
 	/**
@@ -103,7 +88,7 @@ class MathConfig {
 		// since we can't inject services in there.
 
 		$modes = array_map(
-			[ __CLASS__, 'normalizeRenderingMode' ],
+			self::normalizeRenderingMode( ... ),
 			$this->options->get( 'MathValidModes' )
 		);
 		return array_unique( $modes );

@@ -4,48 +4,48 @@ declare( strict_types = 1 );
 
 namespace MediaWiki\Extension\Math\WikiTexVC\Nodes;
 
-use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\BaseParsing;
+use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\TexConstants\TexClass;
+use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLarray;
+use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLbase;
 use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmrow;
-use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmstyle;
 use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmsubsup;
 use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmunderover;
+use MediaWiki\Extension\Math\WikiTexVC\Render\RenderContext;
 use MediaWiki\Extension\Math\WikiTexVC\TexUtil;
 
 class FQ extends TexNode {
 
-	/** @var TexNode */
-	private $base;
-	/** @var TexNode */
-	private $up;
-	/** @var TexNode */
-	private $down;
-
-	public function __construct( TexNode $base, TexNode $down, TexNode $up ) {
+	public function __construct(
+		private readonly TexNode $base,
+		private readonly TexNode $down,
+		private readonly TexNode $up,
+	) {
 		parent::__construct( $base, $down, $up );
-		$this->base = $base;
-		$this->up = $up;
-		$this->down = $down;
 	}
 
-	/**
-	 * @return TexNode
-	 */
 	public function getBase(): TexNode {
 		return $this->base;
 	}
 
-	/**
-	 * @return TexNode
-	 */
 	public function getUp(): TexNode {
 		return $this->up;
 	}
 
-	/**
-	 * @return TexNode
-	 */
 	public function getDown(): TexNode {
 		return $this->down;
+	}
+
+	public function renderBase( RenderContext $ctx ): MMLbase {
+		// Not renderChild(): the grammar makes the apostrophe of D'_\mu a base, which stays a literal
+		return $this->base->toMMLTree( $this->argContext( $this->base, $ctx ) );
+	}
+
+	public function renderDown( RenderContext $ctx ): MMLbase {
+		return $this->renderChild( $this->down, $ctx );
+	}
+
+	public function renderUp( RenderContext $ctx ): MMLbase {
+		return $this->renderChild( $this->up, $ctx );
 	}
 
 	/** @inheritDoc */
@@ -54,54 +54,66 @@ class FQ extends TexNode {
 	}
 
 	/** @inheritDoc */
-	public function renderMML( $arguments = [], &$state = [] ) {
-		if ( array_key_exists( "limits", $state ) ) {
-			// A specific FQ case with preceding limits, just invoke the limits parsing manually.
-			return BaseParsing::limits( $this, $arguments, $state, "" );
-		}
-		$base = $this->getBase();
+	public function argContext( TexNode $arg, RenderContext $ctx, array $links = [], ?array $colors = null
+	): RenderContext {
+		// tex.web make_scripts: swh:1:cnt:62374028b2c5947fdcec6462027d6a37d1bd8444;lines=14916-14928
+		$style = match ( $arg ) {
+			$this->down => RenderContext::nextStyle( $ctx->style, 'sub' ),
+			$this->up => RenderContext::nextStyle( $ctx->style, 'sup' ),
+			default => $ctx->style,
+		};
+		// \operatorname squashes the literals of its scripts
+		return $ctx->forArgument( $style, $ctx->font, squashLiterals: $ctx->squashLiterals,
+			colorDefinitions: $colors, links: $links );
+	}
 
-		if ( $base->getLength() == 0 && !$base->isCurly() ) {
-			// this happens when FQ is located in Sideset (is this a common parsing way?)
-			$mrow = new MMLmrow();
-			return $mrow->encapsulateRaw( $this->getDown()->renderMML( [], $state ) ) .
-				$mrow->encapsulateRaw( $this->getUp()->renderMML( [], $state ) );
-		}
+	/** @inheritDoc */
+	public function toMMLTree( RenderContext $ctx = new RenderContext() ): MMLbase {
+		// The operator before \limits or \nolimits, see TexArray::checkForLimits
+		$base = $ctx->limitsBase ?? $this->base;
 
-		$melement = new MMLmsubsup();
-		// tbd check for more such cases like TexUtilTest 317
-		if ( $base instanceof Literal ) {
-			$litArg = trim( $base->getArgs()[0] );
-			$tu = TexUtil::getInstance();
-			// "sum", "bigcap", "bigcup", "prod" ... all are nullary macros.
-			if ( $tu->nullary_macro( $litArg ) &&
-				!$tu->is_literal( $litArg ) &&
-				// by default (inline-displaystyle large operators should be used)
-				( $state['styleargs']['displaystyle'] ?? 'true' ) === 'true'
-			) {
-				$melement = new MMLmunderover();
-			}
+		// Special-case: sideset with empty (non-curly) base -> return array of under/over rows.
+		if ( $ctx->inSideset && $base->getLength() === 0 && !$base->isCurly() ) {
+			return new MMLarray(
+				new MMLmrow( TexClass::ORD, [], $this->renderDown( $ctx ) ),
+				new MMLmrow( TexClass::ORD, [], $this->renderUp( $ctx ) )
+			);
 		}
 
-		$mrow = new MMLmrow();
-		$emptyMrow = "";
-		// In cases with empty curly preceding like: "{}_1^2\!\Omega_3^4"
-		if ( $base->isCurly() && $base->isEmpty() ) {
-			$emptyMrow = $mrow->getEmpty();
-		}
-		// This seems to be the common case
-		$inner = $melement->encapsulateRaw(
-			$emptyMrow .
-			$base->renderMML( [], $state ) .
-			$mrow->encapsulateRaw( $this->getDown()->renderMML( $arguments, $state ) ) .
-			$mrow->encapsulateRaw( $this->getUp()->renderMML( $arguments, $state ) ) );
+		// TeX's make_op: swh:1:cnt:62374028b2c5947fdcec6462027d6a37d1bd8444;lines=14684-14685
+		$limits = $this->getLimits( $base );
+		$above = $limits === 'limits' || ( $limits === 'displaylimits' && $ctx->isDisplayStyle() );
 
-		if ( $melement instanceof MMLmunderover ) {
-			$args = $state['styleargs'] ?? [ "displaystyle" => "true", "scriptlevel" => 0 ];
-			$style = new MMLmstyle( "", $args );
-			return $style->encapsulateRaw( $inner );
+		// The operator before \limits is a neighbour of the scripts in their group
+		$baseMML = $ctx->limitsBase
+			? $base->toMMLTree( $ctx->forGroupMember() )
+			: $this->renderBase( $ctx );
+		if ( $this instanceof DQ && $this->isEmpty() ) {
+			return new MMLarray();
 		}
 
-		return $inner;
+		$emptyMrow = $base->isEmpty() ? new MMLmrow() : new MMLarray();
+
+		$down = new MMLmrow( TexClass::ORD, [], $this->renderDown( $ctx ) );
+		$up = new MMLmrow( TexClass::ORD, [], $this->renderUp( $ctx ) );
+
+		return $this->newMmlElement( $above, new MMLarray( $emptyMrow, $baseMML ), $down, $up );
+	}
+
+	/**
+	 * Limits setting of the Op atom $base: limits, nolimits, displaylimits, or null for other atoms.
+	 */
+	private function getLimits( TexNode $base ): ?string {
+		$tu = TexUtil::getInstance();
+		// \limits and \nolimits are the base of the scripts and override the operator before them.
+		// TeX's math_limit_switch: swh:1:cnt:62374028b2c5947fdcec6462027d6a37d1bd8444;lines=22024-22033
+		return $tu->op_limits( $this->getBase()->getFname() ?? '' ) ?:
+			$tu->op_limits( $base->getFname() ?? '' ) ?: null;
+	}
+
+	protected function newMmlElement( bool $above, MMLbase $base, MMLbase $down, MMLbase $up ): MMLbase {
+		return $above
+			? MMLmunderover::newSubtree( $base, $down, $up )
+			: MMLmsubsup::newSubtree( $base, $down, $up );
 	}
 }

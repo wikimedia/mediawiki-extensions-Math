@@ -1,6 +1,8 @@
 <?php
 
+use MediaWiki\Extension\Math\MathConfig;
 use MediaWiki\Extension\Math\MathNativeMML;
+use MediaWiki\Extension\Math\MathWikibaseConnector;
 use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\LBFactory;
 
@@ -22,7 +24,7 @@ class MathNativeMMLTest extends MediaWikiIntegrationTestCase {
 		$lbFactory = $this->createMock( LBFactory::class );
 		$lbFactory->method( 'getReplicaDatabase' )->willReturn( $db );
 		$this->setService( 'DBLoadBalancerFactory', $lbFactory );
-		$this->overrideConfigValue( 'MathValidModes', [ 'native' ] );
+		$this->overrideConfigValue( 'MathValidModes', [ 'native', 'mathjax' ] );
 		$this->clearHooks();
 	}
 
@@ -34,6 +36,21 @@ class MathNativeMMLTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringContainsString( 'sin', $mml->getMathml() );
 	}
 
+	public function testChemType() {
+		$mml = new MathNativeMML( 'H2O', [ 'type' => 'chem' ] );
+		$this->assertSame( 'chem', $mml->getInputType() );
+	}
+
+	public function testUnknownTypeIsTex() {
+		$mml = new MathNativeMML( '\\sin', [ 'type' => 'pmml' ] );
+		$this->assertSame( 'tex', $mml->getInputType() );
+	}
+
+	public function testInlineDisplaystyleIsTheDefault() {
+		$mml = new MathNativeMML( '\\sin' );
+		$this->assertSame( '{\\displaystyle \\sin}', $mml->getTex() );
+	}
+
 	public function testNoLink() {
 		$this->overrideConfigValue( 'MathEnableFormulaLinks', false );
 		$mml = new MathNativeMML( '\sin', [ 'qid' => 'Q1' ] );
@@ -42,10 +59,57 @@ class MathNativeMMLTest extends MediaWikiIntegrationTestCase {
 	}
 
 	public function testLink() {
+		$db = $this->createMock( MathWikibaseConnector::class );
+		$db->method( 'getUrlFromSymbol' )->willReturn( [ 'E' =>
+			[ 'url' => 'https://example.com/', 'title' => 'Energy' ] ] );
+		$this->setService( 'Math.WikibaseConnector', $db );
 		$this->overrideConfigValue( 'MathEnableFormulaLinks', true );
-		$mml = new MathNativeMML( '\sin', [ 'qid' => 'Q1' ] );
+		$mml = new MathNativeMML( 'E=mc', [ 'qid' => 'Q1' ] );
 		$this->assertTrue( $mml->render() );
 		$this->assertStringContainsString( 'href', $mml->getMathml() );
+	}
+
+	public function testEmptyLink() {
+		$db = $this->createMock( MathWikibaseConnector::class );
+		$db->method( 'getUrlFromSymbol' )->willReturn( [ 'E' => '' ] );
+		$this->setService( 'Math.WikibaseConnector', $db );
+		$this->overrideConfigValue( 'MathEnableFormulaLinks', true );
+		$mml = new MathNativeMML( 'E=mc', [ 'qid' => 'Q1' ] );
+		$this->assertTrue( $mml->render() );
+		$this->assertStringNotContainsString( 'href', $mml->getMathml() );
+	}
+
+	public function testDifferentLinks() {
+		$db = $this->createMock( MathWikibaseConnector::class );
+		$db->method( 'getUrlFromSymbol' )->willReturn( [
+			'+' => [ 'url' => 'https://example.com/plus', 'title' => 'Plus' ],
+			'hello' => [ 'url' => 'https://example.com/hello', 'title' => 'Hello' ],
+		] );
+		$this->setService( 'Math.WikibaseConnector', $db );
+		$this->overrideConfigValue( 'MathEnableFormulaLinks', true );
+		$mml = new MathNativeMML( 'a+\text{hello}', [ 'qid' => "Q1" ] );
+		$this->assertTrue( $mml->render() );
+		$mathml = $mml->getMathml();
+		$this->assertStringContainsString(
+			'<mrow href="https://example.com/plus" title="Plus"><mo stretchy="false">+</mo></mrow>', $mathml
+		);
+		$this->assertStringContainsString(
+			'<mrow href="https://example.com/hello" title="Hello"><mtext>hello</mtext></mrow>', $mathml
+		);
+	}
+
+	public function testMultipleOccurrencesAreAllWrapped() {
+		$db = $this->createMock( MathWikibaseConnector::class );
+		$db->method( 'getUrlFromSymbol' )->willReturn( [
+			'E' => [ 'url' => 'https://example.com/E', 'title' => 'Energy' ],
+		] );
+		$this->setService( 'Math.WikibaseConnector', $db );
+		$this->overrideConfigValue( 'MathEnableFormulaLinks', true );
+		$mml = new MathNativeMML( 'E+E', [ 'qid' => "Q1" ] );
+		$this->assertTrue( $mml->render() );
+		$mathml = $mml->getMathml();
+		// should be 2 wrappers.
+		$this->assertSame( 2, substr_count( $mathml, 'href="https://example.com/E"' ) );
 	}
 
 	public function testId() {
@@ -58,5 +122,20 @@ class MathNativeMMLTest extends MediaWikiIntegrationTestCase {
 		$mml = new MathNativeMML( '\sin', [ 'display' => 'block' ] );
 		$this->assertTrue( $mml->render() );
 		$this->assertStringContainsString( 'block', $mml->getMathml() );
+	}
+
+	public function testGetHtmlNoMathJax() {
+		$math = new MathNativeMML( "a+b" );
+		$math->render();
+		$out = $math->getHtmlOutput();
+		$this->assertStringContainsString( 'mathjax_ignore', $out );
+	}
+
+	public function testGetHtmlMathJax() {
+		$math = new MathNativeMML( "a+b" );
+		$math->setMode( MathConfig::MODE_NATIVE_JAX );
+		$math->render();
+		$out = $math->getHtmlOutput();
+		$this->assertStringNotContainsString( 'mathjax_ignore', $out );
 	}
 }

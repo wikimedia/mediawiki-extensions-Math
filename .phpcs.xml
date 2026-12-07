@@ -2,6 +2,8 @@
 <ruleset>
 	<rule ref="./vendor/mediawiki/mediawiki-codesniffer/MediaWiki">
 		<exclude name="MediaWiki.WhiteSpace.SpaceBeforeSingleLineComment.NewLineComment" />
+		<!-- T410854: Disable buggy rule. Fixed in mediawiki-codesniffer 51 (PHP 8.2+) -->
+		<exclude name="MediaWiki.Usage.NullableType.ExplicitNullableTypes" />
 	</rule>
 	<rule ref="MediaWiki.Commenting.FunctionComment.MissingDocumentationPublic">
 		<exclude-pattern>/src/WikiTexVC/MMLmappings/</exclude-pattern>

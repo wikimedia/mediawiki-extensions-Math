@@ -52,13 +52,13 @@ class MathWikibaseConnectorTestFactory extends MediaWikiUnitTestCase {
 			]
 		];
 
-	public static function setUpBeforeClass(): void {
+	public function setUp(): void {
 		ExtensionRegistry::enableForTest();
 		if ( !ExtensionRegistry::getInstance()->isLoaded( 'WikibaseClient' ) ) {
 			self::markTestSkipped( 'WikibaseClient is not installed. Skipping tests.' );
 		}
 		ExtensionRegistry::disableForTest();
-		parent::setUpBeforeClass();
+		parent::setUp();
 	}
 
 	public function getWikibaseConnectorWithExistingItems(
@@ -92,7 +92,7 @@ class MathWikibaseConnectorTestFactory extends MediaWikiUnitTestCase {
 			->willReturn( true );
 		$fallbackLabelDescriptionLookupFactoryMock->method( 'newLabelDescriptionLookup' )
 			->with( $languageMock )
-			->willReturnCallback( [ $this, 'newLabelDescriptionLookup' ] );
+			->willReturnCallback( $this->newLabelDescriptionLookup( ... ) );
 
 		return self::getWikibaseConnector(
 			$languageFactoryMock,
@@ -206,7 +206,7 @@ class MathWikibaseConnectorTestFactory extends MediaWikiUnitTestCase {
 		return $items[ 'Q1' ];
 	}
 
-	public function newLabelDescriptionLookup(): FallbackLabelDescriptionLookup {
+	private function newLabelDescriptionLookup(): FallbackLabelDescriptionLookup {
 		$lookup = $this->createMock( FallbackLabelDescriptionLookup::class );
 
 		$lookup->method( 'getLabel' )

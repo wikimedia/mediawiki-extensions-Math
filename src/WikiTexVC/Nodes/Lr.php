@@ -6,44 +6,35 @@ namespace MediaWiki\Extension\Math\WikiTexVC\Nodes;
 
 use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\BaseMethods;
 use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\TexConstants\TexClass;
+use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLbase;
 use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmo;
 use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmrow;
+use MediaWiki\Extension\Math\WikiTexVC\Render\RenderContext;
 
 class Lr extends TexNode {
 
-	/** @var string */
-	private $left;
-	/** @var string */
-	private $right;
-	/** @var TexArray */
-	private $arg;
-
-	public function __construct( string $left, string $right, TexArray $arg ) {
+	public function __construct(
+		private readonly string $left,
+		private readonly string $right,
+		private readonly TexArray $arg,
+	) {
 		parent::__construct( $left, $right, $arg );
-		$this->left = $left;
-		$this->right = $right;
-		$this->arg = $arg;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getLeft(): string {
 		return $this->left;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getRight(): string {
 		return $this->right;
 	}
 
-	/**
-	 * @return TexArray
-	 */
 	public function getArg(): TexArray {
 		return $this->arg;
+	}
+
+	public function renderArg( RenderContext $ctx ): MMLbase {
+		return $this->renderChild( $this->arg, $ctx );
 	}
 
 	/** @inheritDoc */
@@ -57,43 +48,28 @@ class Lr extends TexNode {
 	}
 
 	/** @inheritDoc */
-	public function renderMML( $arguments = [], &$state = [] ) {
-		// TBD  set attributes for right AND left correctly
-		$rightAttrs = [];
-		if ( $this->right == "." ) {
-			$rightAttrs = [ "fence" => "true", "stretchy" => "true", "symmetric" => "true" ];
-		}
-
+	public function toMMLTree( RenderContext $ctx = new RenderContext() ): MMLbase {
 		$bm = new BaseMethods();
-		$left = $bm->checkAndParseDelimiter( $this->left, $this, [], null, true,
+		$left = $bm->checkAndParseDelimiter( $this->left, $this, [], null, false,
 			TexClass::OPEN );
-		if ( !$left ) {
-			$moLeft = new MMLmo( TexClass::OPEN, [] );
-			$left = $moLeft->encapsulateRaw( $this->right );
+		if ( $left->isEmpty() ) {
+			$left = new MMLmo( TexClass::OPEN, [], $this->right );
 		}
-		$right = $bm->checkAndParseDelimiter( $this->right, $this, $rightAttrs, null, true,
+		$right = $bm->checkAndParseDelimiter( $this->right, $this, [], null, false,
 			TexClass::CLOSE );
-		if ( !$right ) {
-			$moRight = new MMLmo( TexClass::CLOSE, $rightAttrs );
-			$right = $moRight->encapsulateRaw( $this->right );
+		if ( $right->isEmpty() ) {
+			$right = new MMLmo( TexClass::CLOSE, [], $this->right );
 		}
-		// Don't apply outer ' inside the LR structure
-		unset( $state['deriv'] );
-		$inner = $this->getArg()->renderMML( [], $state );
-		$mrow = new MMLmrow( TexClass::INNER );
-		return $mrow->encapsulateRaw(
-			$left . $inner .
-			$right
-		);
+		$inner = $this->renderArg( $ctx );
+		return new MMLmrow( TexClass::INNER, [], $left, $inner, $right );
 	}
 
-	private function mmlTranslate( string $input ): string {
-		switch ( trim( $input ) ) {
-			case "\\vert":
-				return "|";
-			default:
-				return $input;
-		}
+	/** @inheritDoc */
+	public function argContext( TexNode $arg, RenderContext $ctx, array $links = [], ?array $colors = null
+	): RenderContext {
+		// Only the group directly before \right, not groups nested in it, see TexArray::checkForDots
+		return $ctx->forArgument( $ctx->style, $ctx->font, colorDefinitions: $colors, links: $links,
+			beforeRight: true );
 	}
 
 	/** @inheritDoc */

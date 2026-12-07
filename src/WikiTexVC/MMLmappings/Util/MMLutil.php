@@ -12,18 +12,6 @@ use MediaWiki\Extension\Math\WikiTexVC\Nodes\TexNode;
  * @author Johannes Stegmüller
  */
 class MMLutil {
-	/**
-	 * Splits a regular expression in the form '\operatorname {someparams}
-	 * Also recognizes succeeding parentheses '\operatorname (' as params
-	 * @param string $input tex expression
-	 * @return array|null found groups or null
-	 */
-	public static function initalParseLiteralExpression( $input ): ?array {
-		$pattern = "/([\\a-zA-Z\s]+)\{([^}]+)\}/";
-		$matches = [];
-		$matched = preg_match_all( $pattern, $input, $matches );
-		return $matched ? $matches : null;
-	}
 
 	/**
 	 * Recognize if input is a Unicode string "\\u1235"
@@ -51,16 +39,6 @@ class MMLutil {
 	public static function round2em( float $size ) {
 		$rounded = round( $size, 3 );
 		return $rounded . "em";
-	}
-
-	/**
-	 * In a floating point digit as string, set input to precision of three digits
-	 * without rounding.
-	 * @param string $size input to be checked
-	 * @return string digits of precision three with em
-	 */
-	public static function size2em( string $size ): string {
-		return preg_replace( "/(\.\d\d\d).+/", '$1', $size ) . "em";
 	}
 
 	/**
@@ -130,7 +108,7 @@ class MMLutil {
 			return null;
 		}
 		if ( $matches[3] == "mu" ) {
-			$ret = self::size2em( strval( intval( $matches[2] ) / 18 ) );
+			$ret = self::round2em( intval( $matches[2] ) / 18 );
 		} elseif ( $matches[3] == "em" ) {
 			$ret = $matches[2] . "em";
 		} else {

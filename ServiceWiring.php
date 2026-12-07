@@ -7,22 +7,18 @@ use MediaWiki\Extension\Math\MathConfig;
 use MediaWiki\Extension\Math\MathFormatter;
 use MediaWiki\Extension\Math\MathWikibaseConnector;
 use MediaWiki\Extension\Math\Render\RendererFactory;
+use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\VisitorFactory;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Registration\ExtensionRegistry;
 use Wikibase\Client\WikibaseClient;
 use Wikibase\Lib\Formatters\SnakFormatter;
 
+/** @phpcs-require-sorted-array */
 return [
 	'Math.CheckerFactory' => static function ( MediaWikiServices $services ): InputCheckFactory {
 		return new InputCheckFactory(
-			new ServiceOptions(
-				InputCheckFactory::CONSTRUCTOR_OPTIONS,
-				$services->getMainConfig()
-			),
-			$services->getMainWANObjectCache(),
-			$services->getHttpRequestFactory(),
-			LoggerFactory::getInstance( 'Math' )
+			$services->getMainWANObjectCache()
 		);
 	},
 	'Math.Config' => static function ( MediaWikiServices $services ): MathConfig {
@@ -31,12 +27,11 @@ return [
 			ExtensionRegistry::getInstance()
 		);
 	},
+	'Math.MathMLTreeVisitor' => static function ( MediaWikiServices $services ): VisitorFactory {
+		return new VisitorFactory();
+	},
 	'Math.RendererFactory' => static function ( MediaWikiServices $services ): RendererFactory {
 		return new RendererFactory(
-			new ServiceOptions(
-				RendererFactory::CONSTRUCTOR_OPTIONS,
-				$services->getMainConfig()
-			),
 			Math::getMathConfig( $services ),
 			$services->getUserOptionsLookup(),
 			LoggerFactory::getInstance( 'Math' ),

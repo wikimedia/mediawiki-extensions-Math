@@ -2,7 +2,10 @@
 
 namespace MediaWiki\Extension\Math\Tests\WikiTexVC\MMLmappings;
 
+use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\TexConstants\Variants;
 use MediaWiki\Extension\Math\WikiTexVC\MMLmappings\Util\MMLParsingUtil;
+use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLarray;
+use MediaWiki\Extension\Math\WikiTexVC\MMLnodes\MMLmi;
 use MediaWikiUnitTestCase;
 
 /**
@@ -29,23 +32,29 @@ class MMLParsingUtilTest extends MediaWikiUnitTestCase {
 		$this->assertNull( $result );
 	}
 
-	public function testUnicode_afr() {
-		$result = MMLParsingUtil::mapToFrakturUnicode( 'a' );
-		$this->assertEquals( '&#x1D51E;', $result );
+	public static function provideMathrmInside() {
+		return [
+			'\\mathbf' => [ Variants::BOLD, Variants::NORMAL ],
+			'\\boldsymbol' => [ Variants::BOLDITALIC, Variants::BOLDITALIC ],
+			'no font' => [ null, Variants::NORMAL ],
+		];
 	}
 
-	public function testUnicode_bfr() {
-		$result = MMLParsingUtil::mapToFrakturUnicode( 'B' );
-		$this->assertEquals( '&#x1D505;', $result );
+	/**
+	 * @dataProvider provideMathrmInside
+	 */
+	public function testMathrmInside( ?string $outer, string $expected ) {
+		$passedArgs = $outer === null ? [] : [ 'mathvariant' => $outer ];
+		$result = MMLParsingUtil::getFontArgs( '\\mathrm', null, $passedArgs );
+		$this->assertSame( [ 'mathvariant' => $expected ], $result );
 	}
 
-	public function testUnicode_Cfr() {
-		$result = MMLParsingUtil::mapToFrakturUnicode( 'C' );
-		$this->assertEquals( '&#x0212D;', $result );
-	}
-
-	public function testUnicodeUtf8Input() {
-		$result = MMLParsingUtil::mapToFrakturUnicode( '𝔄' );
-		$this->assertEquals( '𝔄', $result );
+	public function testAddAttributesToFirstElement() {
+		$a = new MMLmi( '', [], 'a' );
+		$b = new MMLmi( '', [], 'b' );
+		MMLParsingUtil::addAttributesToFirstElement( new MMLarray( new MMLarray( $a, $b ) ),
+			[ 'k' => 'v', 'skipped' => null ] );
+		$this->assertSame( [ 'k' => 'v' ], $a->getAttributes() );
+		$this->assertSame( [], $b->getAttributes() );
 	}
 }
