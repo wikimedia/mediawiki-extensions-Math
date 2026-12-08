@@ -133,7 +133,7 @@
 			"value": "new"
 		},
 		"MathEntitySelectorFallbackUrl": {
-			"description": "Fallback value for wbEntitySelector if wbRepo is not configured. See https://www.mediawiki.org/wiki/Manual:CORS for cross wiki communication.",
+			"description": "API URL for the Wikidata entity selector if WikibaseClient is not loaded. See https://www.mediawiki.org/wiki/Manual:CORS for cross wiki communication.",
 			"value": "https://www.wikidata.org/w/api.php"
 		},
 		"MathTexMaxLength": {
@@ -255,7 +255,6 @@
 				"oojs-ui-core",
 				"oojs-ui-windows",
 				"oojs-ui-widgets",
-				"mw.config.values.wbRepo",
 				"mediawiki.ForeignApi",
 				"mediawiki.widgets"
 			]
