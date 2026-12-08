@@ -140,7 +140,7 @@ class MathNativeMML extends MathRenderer {
 		}
 		$mathElement = ( new MMLmath( "", $attributes ) )->wrapRawFragment( $presentation ?? '' );
 		if ( isset( $this->params['qid'] ) &&
-			preg_match( '/^Q\d+$/', $this->params['qid'] ) &&
+			preg_match( '/^Q\d+$/D', $this->params['qid'] ) &&
 			$config->get( "MathEnableFormulaLinks" ) ) {
 			$this->setMathml( $this->addLinksToMathML(
 				$this->params['qid'],

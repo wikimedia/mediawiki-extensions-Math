@@ -79,6 +79,15 @@ class MathNativeMMLTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringNotContainsString( 'href', $mml->getMathml() );
 	}
 
+	public function testQidWithTrailingNewlineGetsNoLinks() {
+		$db = $this->createMock( MathWikibaseConnector::class );
+		$db->expects( $this->never() )->method( 'getUrlFromSymbol' );
+		$this->setService( 'Math.WikibaseConnector', $db );
+		$this->overrideConfigValue( 'MathEnableFormulaLinks', true );
+		$mml = new MathNativeMML( 'E=mc', [ 'qid' => "Q1\n" ] );
+		$this->assertTrue( $mml->render() );
+	}
+
 	public function testDifferentLinks() {
 		$db = $this->createMock( MathWikibaseConnector::class );
 		$db->method( 'getUrlFromSymbol' )->willReturn( [
