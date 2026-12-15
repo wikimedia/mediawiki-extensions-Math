@@ -65,6 +65,7 @@
 	"math_invalidjson": "Ła risposta de’l server $1 no ła xe in JSON vàłido.",
 	"math_invalidresponse": "$1: risposta mìa vàłida («$3») da’l server «$2»:",
 	"math_invalidxml": "El còdaxe MathML o SVG no’l xe XML vàłido.",
+	"math_other_error": "Altro eror: $1",
 	"math_syntax_error": "eror de sintassi",
 	"math_timeout": "$1: tenpo màsimo de atèxa superà da «$2».",
 	"math-tracking-category-error": "Pàjine co erori matemàteghi",
@@ -78,7 +79,9 @@
 	"math_unknown_error": "eror sconossiùo",
 	"math_unknown_function": "Funsion sconosesta «$1»",
 	"mw-math-latexml": "LaTeXML (sperimentałe; el dòpara MathML)",
-	"mw-math-mathml": "Usa MathML se se pol (sperimental)",
+	"mw-math-mathjax": "MathML co imàjine SVG (vixuałixasion co MathJax da’l client)",
+	"mw-math-mathml": "MathML co imàjine SVG (vixuałixasion co MathJax da’l server)",
+	"mw-math-native": "Soło MathML",
 	"mw-math-source": "Sorxente LaTeX (par browser testuałi)",
 	"prefs-math": "Formułe matematiche",
 	"mathwikibase": "Informasion de fòrmuła matemàdega",
@@ -98,5 +101,7 @@
 	"math-wikibase-special-form-button": "Domanda informasion",
 	"math-wikibase-special-error-header": "Eror",
 	"math-wikibase-special-error-invalid-argument": "L’ID Wikibase che te ga speçifegà no’l existe.",
-	"math-wikibase-special-error-unknown": "Ghe xe stà un eror sconosesto ne’l recuperar i dati da Wikibase."
+	"math-wikibase-special-error-unknown": "Ghe xe stà un eror sconosesto ne’l recuperar i dati da Wikibase.",
+	"math-editpage-insert-inline": "Fòrmuła matemàtega (in łinea)",
+	"math-editpage-insert-block": "Fòrmuła matemàtega (in bloco)"
 }
