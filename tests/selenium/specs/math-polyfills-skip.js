@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import BlankPage from 'wdio-mediawiki/BlankPage.js';
+import { dirname } from 'wdio-mediawiki/Util.js';
 
-const specDir = path.dirname( fileURLToPath( import.meta.url ) );
+const specDir = dirname( import.meta.url );
 
 let skipSource;
 
