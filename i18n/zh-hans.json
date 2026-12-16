@@ -80,7 +80,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "字体",
 	"math-visualeditor-symbol-group-math-unsorted": "未分类",
 	"math-helppage": "Help:显示数学公式",
-	"math_failure": "解析失败",
+	"math_failure": "解析失败（$1）：$2",
 	"math_invalidjson": "$1服务器响应的JSON无效。",
 	"math_invalidresponse": "$1：从服务器“$2”返回无效的响应（“$3”）：",
 	"math_invalidxml": "MathML或SVG是无效的XML。",

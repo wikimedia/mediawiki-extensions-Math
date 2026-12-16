@@ -64,7 +64,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "Fontes de letra",
 	"math-visualeditor-symbol-group-math-unsorted": "Miscelánea",
 	"math-helppage": "Help:Mostrar unha fórmula",
-	"math_failure": "Fallou a conversión do código",
+	"math_failure": "Fallou a conversión do código ($1): $2",
 	"math_invalidjson": "A resposta do servidor de $1 non é un JSON válido.",
 	"math_invalidresponse": "$1: Resposta non válida (\"$3\") desde o servidor \"$2\":",
 	"math_invalidxml": "MathML ou SVG non é un XML válido.",

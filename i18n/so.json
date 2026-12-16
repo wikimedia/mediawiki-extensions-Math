@@ -58,7 +58,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "Noocyada far qorista",
 	"math-visualeditor-symbol-group-math-unsorted": "Aan la kala soocin",
 	"math-helppage": "Help:Sida loo soo bandhigo qaacido",
-	"math_failure": "Way fashilantay in la falanqeeyo",
+	"math_failure": "Way fashilantay in la falanqeeyo ($1): $2",
 	"math_invalidjson": "Jawaabta server-ka ee $1 waa JSON aan sax ahayn.",
 	"math_invalidresponse": "$1: Jawaab aan sax ahayn (\"$3\") oo ka timid adeega \"$2\":",
 	"math_invalidxml": "MathML ama SVG waa XML aan sax ahayn.",

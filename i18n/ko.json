@@ -76,7 +76,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "글꼴",
 	"math-visualeditor-symbol-group-math-unsorted": "정렬되지 않음",
 	"math-helppage": "Help:수식 표시",
-	"math_failure": "구문 분석 실패",
+	"math_failure": "구문 분석 실패 ($1): $2",
 	"math_invalidjson": "$1 서버 응답은 잘못된 JSON입니다.",
 	"math_invalidresponse": "$1: \"$2\" 서버에서 잘못된 응답 ('$3'):",
 	"math_invalidxml": "MathML 또는 SVG는 잘못된 XML입니다.",

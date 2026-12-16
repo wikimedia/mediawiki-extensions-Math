@@ -65,7 +65,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "Schriftarten",
 	"math-visualeditor-symbol-group-math-unsorted": "Unsortiert",
 	"math-helppage": "Help:Anzeigen einer Formel",
-	"math_failure": "Fehler beim Parsen",
+	"math_failure": "Fehler beim Parsen ($1): $2",
 	"math_invalidjson": "$1 Serverantwort ist ungültiges JSON.",
 	"math_invalidresponse": "$1: Ungültige Antwort („$3“) von Server „$2“:",
 	"math_invalidxml": "MathML oder SVG ist ungültiges XML.",
