@@ -64,7 +64,7 @@
 	"math-visualeditor-symbol-group-math-symbols": "Simboli e costanti",
 	"math-visualeditor-symbol-group-math-typefaces": "Caratteri tipografici",
 	"math-visualeditor-symbol-group-math-unsorted": "Indifferenziato",
-	"math_failure": "Errore del parser",
+	"math_failure": "Errore del parser ($1): $2",
 	"math_invalidjson": "la risposta del server $1 non è un JSON valido.",
 	"math_invalidresponse": "$1: risposta non valida (\"$3\") dal server \"$2\":",
 	"math_invalidxml": "MathML o SVG non è un XML valido.",
