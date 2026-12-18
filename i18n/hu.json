@@ -9,7 +9,8 @@
 			"Macofe",
 			"Máté",
 			"Palotabarát 3",
-			"Tacsipacsi"
+			"Tacsipacsi",
+			"Koko1998"
 		]
 	},
 	"math-desc": "A <code>&lt;math&gt;</code> ... <code>&lt;math&gt;</code> címkék közötti matematikai képletek megjelenítése",
@@ -84,9 +85,9 @@
 	"math_unknown_error": "ismeretlen hiba",
 	"math_unknown_function": "ismeretlen „$1” függvény",
 	"mw-math-latexml": "LaTeXML (kísérleti; MathML-t használ)",
-	"mw-math-mathjax": "Kliensoldali MathJax-megjelenítés (korlátozott MathML-támogatású böngészőkhöz)",
-	"mw-math-mathml": "SVG (a MathML egy böngészőkiegészítővel engedélyezhető)",
-	"mw-math-native": "MathML (kísérleti; nincsenek képek)",
+	"mw-math-mathjax": "MathML SVG-képpel (kliensoldali megjelenítés MathJax segítségével)",
+	"mw-math-mathml": "MathML SVG-képpel (szerveroldali megjelenítés MathJax segítségével)",
+	"mw-math-native": "Csak MathML",
 	"mw-math-source": "LaTeX-forrás (szöveges böngészőknek)",
 	"prefs-math": "Képletek",
 	"mathwikibase": "Matematikaiképlet-információk",
