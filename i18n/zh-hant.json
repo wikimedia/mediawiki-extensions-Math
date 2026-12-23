@@ -75,7 +75,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "字體",
 	"math-visualeditor-symbol-group-math-unsorted": "未整理",
 	"math-helppage": "Help:顯示數學公式",
-	"math_failure": "解析失敗",
+	"math_failure": "解析失敗($1)：$2",
 	"math_invalidjson": "$1 伺服器回應無效的 JSON。",
 	"math_invalidresponse": "$1：從伺服器 \"$2\" 收到無效的回應 (\"$3\")。",
 	"math_invalidxml": " MathML 或 SVG 是無效的 XML。",
