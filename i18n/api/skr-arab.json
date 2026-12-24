@@ -1,0 +1,11 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"apihelp-query+mathwbextracts-example-1": "ریاضیاتی Wikibase شیاں دا خلاصہ منگدے۔",
+	"apihelp-query+mathwbextracts-summary": "ریاضیاتی Wikibase شے دا خلاصہ HTML وچ واپس کریندے۔",
+	"apihelp-query+mathwbextracts-param-qid": "او Wikibase شے دی QID جیہڑی منگی ویسی۔",
+	"apihelp-query+mathwbextracts-param-uselang": "او زبان جیہڑی Wikibase شے کیتے منگی ونڄݨی چاہیدی ہے۔ انگریزی طے شدہ قدر ہے۔"
+}
