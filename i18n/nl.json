@@ -71,7 +71,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "Lettertypen",
 	"math-visualeditor-symbol-group-math-unsorted": "Ongesorteerd",
 	"math-helppage": "Help:Displaying a formula",
-	"math_failure": "Fout bij het verwerken",
+	"math_failure": "Fout bij het verwerken ($1): $2",
 	"math_invalidjson": "$1: het antwoord van de server is ongeldige JSON.",
 	"math_invalidresponse": "$1: Onjuist antwoord (\"$3\") van server \"$2\":",
 	"math_invalidxml": "MathML of SVG is ongeldige XML.",
