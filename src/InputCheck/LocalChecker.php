@@ -55,12 +55,12 @@ class LocalChecker extends BaseChecker {
 			if ( $this->purge ) {
 				$this->cache->delete( $cacheInputKey, WANObjectCache::TTL_INDEFINITE );
 			}
-			$result = $this->cache->getWithSetCallback(
-				$cacheInputKey,
-				WANObjectCache::TTL_INDEFINITE,
-				$this->runCheck( ... ),
-				[ 'version' => self::VERSION ],
-			);
+			$result = $this->cache->buildGetWithSetCallback()
+				->rawKey( $cacheInputKey )
+				->keepIndefinitely()
+				->valueVersion( self::VERSION )
+				->callback( $this->runCheck( ... ) )
+				->fetch();
 		} catch ( Exception ) { // @codeCoverageIgnoreStart
 			// This is impossible since errors are thrown only if the option debug would be set.
 			$this->error = Message::newFromKey( 'math_unknown_error' );
