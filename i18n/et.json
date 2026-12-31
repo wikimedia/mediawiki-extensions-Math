@@ -60,7 +60,7 @@
 	"math-visualeditor-symbol-group-math-symbols": "Sümbolid ja konstandid",
 	"math-visualeditor-symbol-group-math-typefaces": "Kirjatüübid",
 	"math-visualeditor-symbol-group-math-unsorted": "Sortimata",
-	"math_failure": "Liigendamine ebaõnnestus",
+	"math_failure": "Liigendamine ebaõnnestus ($1): $2",
 	"math_invalidjson": "$1-serveri vastus on vigane JSON.",
 	"math_invalidresponse": "$1: Vigane vastus (\"$3\") serverist \"$2\":",
 	"math_invalidxml": "MathML või SVG on vigane XML.",
