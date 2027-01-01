@@ -6,6 +6,7 @@
 			"Guycn2",
 			"IKhitron",
 			"Macofe",
+			"Neriah",
 			"Putnik",
 			"Ronel1",
 			"Yona b"
@@ -65,7 +66,7 @@
 	"math-visualeditor-symbol-group-math-typefaces": "גופנים",
 	"math-visualeditor-symbol-group-math-unsorted": "לא ממוין",
 	"math-helppage": "Help:נוסחאות",
-	"math_failure": "הפענוח נכשל",
+	"math_failure": "הפענוח נכשל ($1): $2",
 	"math_invalidjson": "התשובה משרת $1 היא JSON בלתי־תקין.",
 	"math_invalidresponse": "$1: תשובה בלתי־תקינה (\"$3\") מהשרת \"$2\":",
 	"math_invalidxml": "קוד XML של MathML או SVG אינו תקין.",
