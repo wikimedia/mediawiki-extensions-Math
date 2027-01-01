@@ -8,6 +8,7 @@
 	"math-desc": "Rende le fòrmule matemàtiche antra le tichëtte <code>&lt;math&gt;</code> ... \n<code>&lt;/math&gt;</code>",
 	"math_failure": "Parsificassion falà",
 	"math_syntax_error": "eror ëd sintassi",
+	"math-tracking-category-texvc-deprecation": "Pàgine ch'a deuvro un formà dëscoragià ëd tichëtte matemàtiche",
 	"math_unknown_error": "Eror nen conossù",
 	"math_unknown_function": "funsion che as sa pa lòn che a la sia",
 	"mw-math-mathml": "But-lo an MathML se as peul (sperimental)",
